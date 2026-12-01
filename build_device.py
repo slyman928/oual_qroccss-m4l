@@ -441,14 +441,20 @@ K = M.sub('obj-171')
 K.remove('obj-1', 'obj-5', 'obj-3')
 K.unlink('obj-80', 0, 'obj-109', 0)
 ks0 = K.obj('sel 0', 2, 2, ['bang', ''])
-# Toggle mode: q-p toggle the loop. MIDI mode: keys do nothing (Live's computer
-# MIDI keyboard uses the same keys, so they must not toggle or select letters).
-kg = K.obj('gate 1 1', 2, 1)
+# [key] sees every keystroke Live gets, focused or not. q-p only toggle in Toggle
+# mode AND while the Window popout is the frontmost window (---winactive, from
+# [active] inside p window). MIDI mode: keys never do anything, since Live's
+# computer MIDI keyboard uses the same keys.
+kg = K.obj('gate 1 0', 2, 1)
 kmm = K.obj('r ---midimode', 0, 1)
-kp1 = K.obj('== 0', 2, 1)
+kwa = K.obj('r ---winactive', 0, 1)
+kpk = K.obj('pak 0 0', 2, 1)
+kp1 = K.obj('expr ($i1 == 0) && $i2', 2, 1)
 K.link('obj-80', 0, ks0, 0)
 K.link(ks0, 1, kg, 1)
-K.chain(kmm, kp1)
+K.link(kmm, 0, kpk, 0)
+K.link(kwa, 0, kpk, 1)
+K.chain(kpk, kp1)
 K.link(kp1, 0, kg, 0)
 K.link(kg, 0, 'obj-109', 0)
 
@@ -763,6 +769,10 @@ qlb = Q.obj('loadbang', 1, 1, ['bang'])
 qwin = Q.msg('window flags nogrow, window flags nozoom, window size 100 100 794 660, window title oual_qroccss, window exec')
 qtp = Q.obj('thispatcher', 1, 2, ['', ''], save=['#N', 'thispatcher', ';', '#Q', 'end', ';'])
 Q.chain(qlb, qwin, qtp)
+# 1 while this window is frontmost: enables the q-p hotkeys (see p key)
+qact = Q.obj('active', 1, 1, ['int'])
+qswa = Q.obj('s ---winactive', 1, 0)
+Q.link(qact, 0, qswa, 0)
 
 orig = load(os.path.join(SRC, 'patchers', 'oual_qroccss.maxpat'))['patcher']
 OB = {b['box']['id']: b['box'] for b in orig['boxes']}
@@ -936,7 +946,7 @@ params = {}
 # ---- Info View text (Live's info pane): annotation_name = title, annotation = text,
 # parameter_info too for parameter objects.
 LETTER_INFO = ('Toggle mode: click a letter to start or stop its loop; shift-click to just select it '
-               '(q-p on the computer keyboard also toggle when the device has focus). '
+               '(q-p on the computer keyboard also toggle while the Window popout is in front). '
                'MIDI mode: notes C1-A1 play q-p; clicking a letter only selects it to show its waveform and controls.')
 INFO = {
     'srr': ('SRR', 'Sample-rate reduction for the selected letter. Higher values give a grittier, aliased sound.'),
@@ -953,7 +963,7 @@ INFO = {
     'follower': ('Envelope', 'Shows where playback is in the envelope.'),
     'select': ('Letters', LETTER_INFO),
     'page': ('Page', 'Switches the selected letter\'s controls between FX (dials) and Envelope.'),
-    'mode': ('Mode', 'Toggle: click a letter (or press q-p) to start/stop its loop, like the original. '
+    'mode': ('Mode', 'Toggle: click a letter (or press q-p with the Window popout in front) to start/stop its loop, like the original. '
                      'MIDI: notes C1-A1 play q-p while held; note-on restarts the loop and velocity sets the level. '
                      'Clicks only select, and the q-p keys are off so Live\'s computer MIDI keyboard can use them.'),
     'lcd': ('Oval', 'Every letter is a point in the oval. Drag a point left/right to pan it and up/down to change '

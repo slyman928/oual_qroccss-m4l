@@ -9,7 +9,7 @@ Download **[`oual_qroccss.amxd`](oual_qroccss.amxd)** and drop it on a MIDI trac
 
 ## Using it
 - **Load sounds:** select a letter, then drag an audio file onto the waveform. You can drag from Live's browser, from a clip or from Explorer/Finder. Each letter (q–p) keeps its own file, and the files are saved with the set. Use *Collect All and Save* when you share a set.
-- **Mode: Toggle** is the original behaviour. Click a letter to start or stop its loop, or shift-click it to only select it. The q–p keys also toggle when the device has focus.
+- **Mode: Toggle** is the original behaviour. Click a letter to start or stop its loop, or shift-click it to only select it. The q–p keys also toggle while the Window popout is the front window. They are ignored the rest of the time, so typing elsewhere in Live won't trigger them.
 - **Mode: MIDI:** notes C1–A1 play q–p (C1 = q, C#1 = w, ...). A loop plays while its note is held. Note-on restarts the loop, and velocity sets the level. Clicking a letter only selects it, which shows its waveform and controls. The q–p hotkeys are off in this mode, so Live's computer MIDI keyboard can use them.
 - **The oval:** drag a letter left or right to pan it, and up or down to change its level.
 - **Waveform:** drag across the waveform to set the selected letter's loop region.
